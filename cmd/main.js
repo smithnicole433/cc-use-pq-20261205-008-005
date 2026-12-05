@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { decimal, ensure, MAX_PORT, MAX_TIME } from '../config/values.js';
 import { signObservation } from '../observe/wire.js';
 import { verifyPacket } from '../release/packet.js';
+import { verifyBoundedPacket } from '../release/bounded.js';
 import { boundaryService } from '../release/service.js';
 
 const string = { type: 'string' };
@@ -80,6 +81,14 @@ const operations = {
   handover: task(['expects'], (service, options) => service.handover(options.expects, options.bootstrap),
     { bootstrap: { type: 'boolean', default: false } }),
   pack: task(['digest'], (service, options) => service.pack(options.digest)),
+  bound: task(['digest', 'source', 'target', 'protocol', 'port-from', 'port-through'], (service, options) =>
+    service.bound(options.digest, {
+      source: options.source, target: options.target, protocol: options.protocol,
+      ports: [
+        decimal(options['port-from'], 1, MAX_PORT, 'port-from'),
+        decimal(options['port-through'], 1, MAX_PORT, 'port-through'),
+      ],
+    })),
   ledger: task([], (service) => service.ledger()),
   audit: task(['digest'], (service, options) => service.reconstruct(options.digest)),
   trace: task(['source', 'target', 'protocol', 'port'], (service, options) => service.explain({
@@ -111,6 +120,14 @@ function verify(args) {
   }));
 }
 
+function checkBounded(args) {
+  const spec = task(['input', 'network-digest', 'scope-digest']);
+  const values = flags(args, spec.schema, spec.required);
+  write(verifyBoundedPacket(json(values.input, limits.evidence), {
+    networkDigest: values['network-digest'], scopeDigest: values['scope-digest'],
+  }));
+}
+
 function sign(args) {
   const values = flags(args, { input: string, 'private-key': string }, ['input', 'private-key']);
   const privateKey = createPrivateKey(bytes(values['private-key'], limits.key));
@@ -123,8 +140,10 @@ try {
     sign(args);
   } else if (command === 'verify') {
     verify(args);
+  } else if (command === 'check-bounded') {
+    checkBounded(args);
   } else if (!command || command === '--help') {
-    process.stdout.write('供热通信边界审查台\nsign | verify | ' + Object.keys(operations).join(' | ') + '\n');
+    process.stdout.write('供热通信边界审查台\nsign | verify | check-bounded | ' + Object.keys(operations).join(' | ') + '\n');
   } else {
     ensure(Object.hasOwn(operations, command), 'unknown_command', 'Unknown command');
     local(command, args);

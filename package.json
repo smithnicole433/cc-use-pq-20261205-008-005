@@ -9,6 +9,7 @@
     "start": "node cmd/main.js",
     "test": "node --test tests/*.test.js",
     "build": "node cmd/build.js",
-    "acceptance": "node cmd/acceptance.js"
+    "acceptance": "node cmd/acceptance.js",
+    "bounded-demo": "node demo/bounded-demo.js"
   }
 }

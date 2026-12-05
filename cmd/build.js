@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const code = ['cmd', 'config', 'observe', 'persistence', 'policy', 'release', 'tests'];
+const code = ['cmd', 'config', 'demo', 'observe', 'persistence', 'policy', 'release', 'tests'];
 for (const group of code) {
   for (const entry of readdirSync(group, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.js')) {

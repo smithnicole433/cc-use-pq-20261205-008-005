@@ -7,6 +7,7 @@ import { slice } from './slices.js';
 import { handover } from './handover.js';
 import { packReview } from './packet.js';
 import { inspectLedger } from './ledger.js';
+import { buildBoundedPacket } from './bounded.js';
 import { preliminary } from './precheck.js';
 import { trace } from '../policy/trace.js';
 import { reconstruct } from './audit.js';
@@ -31,6 +32,7 @@ export function boundaryService({ database, clock = Date.now }) {
     slice: (hash, filter) => slice(q, hash, filter),
     handover: (expected, bootstrap = false) => handover(q, expected, bootstrap),
     pack: (hash) => packReview(q, hash),
+    bound: (hash, scope) => buildBoundedPacket(q, hash, scope),
     ledger: () => inspectLedger(q),
     reconstruct: (hash) => q.read(() => reconstruct(q, hash)),
     inventory(window, collector = null) {
